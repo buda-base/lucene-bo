@@ -52,17 +52,17 @@ public final class YiTokenFilter extends TokenFilter {
     
     @Override
     public final boolean incrementToken() throws IOException {
-    	System.out.println("\n\nincrement token");
-    	System.out.println(String.format("  termatt %s", termAtt.toString()));
+    	//System.out.println("\n\nincrement token");
+    	//System.out.println(String.format("  termatt %s", termAtt.toString()));
     	//System.out.println(String.format("  saved state is null: %b", savedState == null));
     	//System.out.println(String.format("  setCurrentTokenPosIncToZero: %b", setCurrentTokenPosIncToZero));
     	//System.out.println(String.format("  isFirstToken: %b", isFirstToken));
     	//System.out.println(String.format("  checkNextToken: %b", checkNextToken));
         // Handle any pending token position adjustments from previous operations
         if (savedState != null) {
-        	System.out.println("saved state non null, restoring");
+        	//System.out.println("saved state non null, restoring");
             restoreState(savedState);
-            System.out.println(String.format("  termatt %s", termAtt.toString()));
+            //System.out.println(String.format("  termatt %s", termAtt.toString()));
             savedState = null;
             return true;
         }
@@ -77,14 +77,14 @@ public final class YiTokenFilter extends TokenFilter {
             return true;
         }
 
-        System.out.println("   incremented input token");
-        System.out.println(String.format("  termatt %s", termAtt.toString()));
+        //System.out.println("   incremented input token");
+        //System.out.println(String.format("  termatt %s", termAtt.toString()));
 
         final boolean isYi = termAtt.length() == 2 && termAtt.charAt(0) == 'ཡ' && termAtt.charAt(1) == '\u0F72';
         
         // If this token contains the target character, save its state and look ahead
         if (isYi) {
-        	System.out.println("found yi");
+        	//System.out.println("found yi");
             savedState = captureState();
             
             // Look ahead to the next token
@@ -100,7 +100,7 @@ public final class YiTokenFilter extends TokenFilter {
             // If the next token doesn't contain an exception character, set the current token's posIncrement to 0
             final String nextTerm = termAtt.toString();
             final boolean nextTermIsException = EXCEPTION_CHARS.containsKey(nextTerm); 
-        	System.out.println("    next term: "+nextTerm);        
+        	//System.out.println("    next term: "+nextTerm);        
 
             State nextState = captureState();
             restoreState(savedState);

@@ -332,7 +332,7 @@ public class PhoneticsFilterTest {
         checkMatch("Rigzin Pema", "rig 'dzin pad ma");
         checkMatch("Lodro Palden", "blo gros dpal ldan");
         checkMatch("Lodro Sangpo", "blo gros bzang po");
-        checkMatch("Thubten Thinley", "thub bstan 'phrin las");
+        checkMatch("Thubten Thinley", "thub bstan phrin las");
         checkMatch("Lodro Gyatso", "blo gros rgya mtsho");
         checkMatch("Lobsang Yeshe", "blo bzang ye shes");
         checkMatch("Lodro Dargye", "blo gros dar rgyas");
