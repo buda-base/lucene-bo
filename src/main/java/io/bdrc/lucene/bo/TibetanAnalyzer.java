@@ -68,6 +68,7 @@ public final class TibetanAnalyzer extends Analyzer {
     boolean lemmatizeVerbs = false;
     boolean lemmatizeLemma = false;
     boolean lenient = false;
+    boolean gsShorthand = false;
     String normalize = null;
     String lexiconFileName = null;
     String inputMethod = INPUT_METHOD_DEFAULT;
@@ -87,8 +88,9 @@ public final class TibetanAnalyzer extends Analyzer {
      *            if the analyzer should remove affixed particles, and normalize
      *            words in words mode
      * @param normalize
-     *            if the text should be converted to NFD (necessary for texts
-     *            containing NFC strings)
+     *            normalization flags (substring match): {@code l} lenient,
+     *            {@code ot} Old Tibetan, {@code gs} expand གས shorthand
+     *            (ཌ / ཊ / གྶ → གས)
      * @param inputMethod
      *            if the text should be converted from EWTS to Unicode
      * @param stopFilename
@@ -107,6 +109,8 @@ public final class TibetanAnalyzer extends Analyzer {
             this.convertOldTib = true;
         if (normalize.contains("l"))
             this.lenient = true;
+        if (normalize.contains("gs"))
+            this.gsShorthand = true;
         this.lemmatizeLemma = this.lemmatize.contains("lemmas");
         this.lemmatizeVerbs = this.lemmatize.contains("verbs");
         this.lemmatizePaba = this.lemmatize.contains("paba");
@@ -217,7 +221,7 @@ public final class TibetanAnalyzer extends Analyzer {
         default:
             break;
         }
-        reader = new TibCharFilter(reader, this.lenient, this.convertOldTib);
+        reader = new TibCharFilter(reader, this.lenient, this.convertOldTib, this.gsShorthand);
         if (this.convertOldTib)
             reader = TibPattFilter.plugFilters(reader);
         return super.initReader(fieldName, reader);

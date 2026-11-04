@@ -23,7 +23,7 @@ Add the following dependency to your Maven `pom.xml`:
 <dependency>
   <groupId>io.bdrc.lucene</groupId>
   <artifactId>lucene-bo</artifactId>
-  <version>2.2.0</version>
+  <version>2.4.0</version>
 </dependency>
 ```
 
@@ -51,6 +51,8 @@ Patterns are based on [Normalize_Old_Tibetan.txt](https://github.com/tibetan-nlp
 - Normalizes graphical variants (e.g., ཪ → ར)
 - Removes achung
 - Normalizes gigus
+
+Optional normalize flag `gs`: expand གས shorthand (`ཌ` / `ཊ` / `གྶ` after a well-formed onset + optional vowel → `གས`), applied before retroflex folding (e.g. `སོཌ` → `སོགས`). Combine with other flags, e.g. `l-gs` or `l-ot-gs`.
 
 ### Tokenizers & Filters
 

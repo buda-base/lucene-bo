@@ -221,6 +221,45 @@ public class TibetanAnalyzerTest {
     }
 
     @Test
+    public void gsShorthandTest() throws IOException {
+        // Final གས abbreviated as ཌ / ཊ / གྶ after onset (+ optional vowel).
+        // Opt-in via gsShorthand; must win over lenient ཌ→ད / ཊ→ཏ.
+        System.out.println("Testing གས shorthand in TibCharFilter()");
+        String input = "སོཌ་སོཊ་སོགྶ་ལེཌ་བཀྲཌ";
+        Reader reader = new TibCharFilter(new StringReader(input), true, false, true);
+        List<String> expected = Arrays.asList("སོགས", "སོགས", "སོགས", "ལེགས", "བཀྲགས");
+        System.out.print(input + " => ");
+        TokenStream res = tokenize(reader, new TibSyllableTokenizer());
+        assertTokenStream(res, expected);
+
+        // Without the option, lenient folds ཌ→ད / ཊ→ཏ; non-standard leftovers split into stacks.
+        Reader readerOff = new TibCharFilter(new StringReader(input), true, false, false);
+        List<String> expectedOff = Arrays.asList("སོད", "སོ", "ཏ", "སོ", "གྶ", "ལེད", "བཀྲད");
+        System.out.print(input + " (gs off) => ");
+        TokenStream resOff = tokenize(readerOff, new TibSyllableTokenizer());
+        assertTokenStream(resOff, expectedOff);
+    }
+
+    @Test
+    public void gsShorthandAnalyzerFlagTest() throws IOException {
+        // normalize flag "gs" wires through TibetanAnalyzer; without it, སོཌ → སོད under lenient.
+        System.out.println("Testing གས shorthand via TibetanAnalyzer normalize=gs");
+        final String input = "སོཌ་ལ་སོགྶ";
+        try (Analyzer withGs = new TibetanAnalyzer(false, "", "l-gs",
+                TibetanAnalyzer.INPUT_METHOD_UNICODE, null, null)) {
+            TokenStream ts = withGs.tokenStream("", input);
+            ts.reset();
+            assertTokenStream(ts, Arrays.asList("སོགས", "ལ", "སོགས"));
+        }
+        try (Analyzer withoutGs = new TibetanAnalyzer(false, "", "l",
+                TibetanAnalyzer.INPUT_METHOD_UNICODE, null, null)) {
+            TokenStream ts = withoutGs.tokenStream("", input);
+            ts.reset();
+            assertTokenStream(ts, Arrays.asList("སོད", "ལ", "སོ", "གྶ"));
+        }
+    }
+
+    @Test
     public void syllableLemaTest() throws IOException {
         System.out.println("Testing TibPattFilter() for Old Tibetan");
         String input = "བཀྲ་ཤིས་བདེ་ལེགས་དགར་ཁོར་ཁྲོ་ཁྲོས་འཐུ་གདུ་གདུམ་ཐེབ་ཐེབས";

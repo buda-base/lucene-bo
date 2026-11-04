@@ -421,6 +421,17 @@ public class CommonHelpers {
         vowelCodaTrie.add("ོའུས");
     }
     
+    /** ཀརྨ / པདྨ: Indic stacks with hardcoded pronunciations; do not split into stacks. */
+    public static final boolean isHardcodedPhoneticSyllable(final char[] b, final int start, final int end) {
+        if (end - start != 3)
+            return false;
+        if (b[start] == 'ཀ' && b[start + 1] == 'ར' && b[start + 2] == 'ྨ')
+            return true;
+        if (b[start] == 'པ' && b[start + 1] == 'ད' && b[start + 2] == 'ྨ')
+            return true;
+        return false;
+    }
+
     public static final boolean isStandardTibetan(final char[] b, final int start, final int end) {
         // returns true if the syllable is formed according to Standard Tibetan rules
         int longestMatchPos = onsetTrie.findLongestMatchPos(b, start, end);
@@ -430,6 +441,28 @@ public class CommonHelpers {
             return true;
         longestMatchPos = vowelCodaTrie.findLongestMatchPos(b, longestMatchPos, end);
         return longestMatchPos == end;
+    }
+
+    /** Vowels allowed before a གས shorthand coda (ཌ / ཊ / གྶ). */
+    public static final String[] GS_SHORTHAND_VOWELS = {"", "ི", "ུ", "ེ", "ོ"};
+
+    /** Coda forms used as shorthand for གས. */
+    public static final String[] GS_SHORTHAND_CODAS = {"ཌ", "ཊ", "གྶ"};
+
+    /**
+     * True if {@code [start, end)} is a well-formed onset (optional prefix + main stack)
+     * followed by at most one of ི/ུ/ེ/ོ — i.e. the host of a གས shorthand coda.
+     */
+    public static final boolean isOnsetWithOptionalVowel(final char[] b, final int start, final int end) {
+        int longestMatchPos = onsetTrie.findLongestMatchPos(b, start, end);
+        if (longestMatchPos == -1)
+            return false;
+        if (longestMatchPos == end)
+            return true;
+        if (end - longestMatchPos != 1)
+            return false;
+        final char v = b[longestMatchPos];
+        return v == 'ི' || v == 'ུ' || v == 'ེ' || v == 'ོ';
     }
     
     public static final boolean keepinstack(final char c) {

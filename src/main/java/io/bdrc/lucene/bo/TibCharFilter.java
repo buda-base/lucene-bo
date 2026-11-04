@@ -1,28 +1,58 @@
 package io.bdrc.lucene.bo;
 
 import java.io.Reader;
+import java.util.List;
 
 import org.apache.lucene.analysis.charfilter.MappingCharFilter;
 import org.apache.lucene.analysis.charfilter.NormalizeCharMap;
 
 public class TibCharFilter extends MappingCharFilter {
     public TibCharFilter(final Reader in) {
-        super(getTibNormalizeCharMapCached(true, true), in);
+        super(getTibNormalizeCharMapCached(true, true, false), in);
     }
     
     public TibCharFilter(final Reader in, final boolean lenient, final boolean oldtib) {
-        super(getTibNormalizeCharMapCached(lenient, oldtib), in);
+        this(in, lenient, oldtib, false);
+    }
+
+    public TibCharFilter(final Reader in, final boolean lenient, final boolean oldtib, final boolean gsShorthand) {
+        super(getTibNormalizeCharMapCached(lenient, oldtib, gsShorthand), in);
     }
     
-    private static final NormalizeCharMap[] cache = new NormalizeCharMap[] {null, null, null, null};
-    private static NormalizeCharMap getTibNormalizeCharMapCached(final boolean lenient, final boolean oldtib) {
-        final int idx = lenient ? (oldtib ? 0 : 1) : (oldtib ? 2 : 3);
+    private static final NormalizeCharMap[] cache = new NormalizeCharMap[8];
+    private static int cacheIndex(final boolean lenient, final boolean oldtib, final boolean gsShorthand) {
+        return (lenient ? 4 : 0) | (oldtib ? 2 : 0) | (gsShorthand ? 1 : 0);
+    }
+    private static NormalizeCharMap getTibNormalizeCharMapCached(final boolean lenient, final boolean oldtib, final boolean gsShorthand) {
+        final int idx = cacheIndex(lenient, oldtib, gsShorthand);
         if (cache[idx] == null)
-            cache[idx] = getTibNormalizeCharMap(lenient, oldtib);
+            cache[idx] = getTibNormalizeCharMap(lenient, oldtib, gsShorthand);
         return cache[idx];
     }
 
+    /**
+     * Expand abbreviation of final གས as ཌ, ཊ or གྶ after a well-formed
+     * onset (+ optional vowel). Registered as explicit strings so that
+     * {@link MappingCharFilter}'s longest-match wins over the later lenient
+     * folds ཌ→ད and ཊ→ཏ (e.g. སོཌ → སོགས, not སོད).
+     */
+    private static void addGsShorthandMappings(final NormalizeCharMap.Builder builder) {
+        final List<String> onsets = CommonHelpers.onsetTrie.getKeys();
+        for (final String onset : onsets) {
+            for (final String vowel : CommonHelpers.GS_SHORTHAND_VOWELS) {
+                final String host = onset + vowel;
+                for (final String coda : CommonHelpers.GS_SHORTHAND_CODAS) {
+                    builder.add(host + coda, host + "གས");
+                }
+            }
+        }
+    }
+
     public final static NormalizeCharMap getTibNormalizeCharMap(final boolean lenient, final boolean oldtib) {
+        return getTibNormalizeCharMap(lenient, oldtib, false);
+    }
+
+    public final static NormalizeCharMap getTibNormalizeCharMap(final boolean lenient, final boolean oldtib, final boolean gsShorthand) {
         NormalizeCharMap.Builder builder = new NormalizeCharMap.Builder();
         // The non-breaking tsheg and double tsheg are replaced with the normal one
         builder.add("\u0f0C", "\u0F0B");
@@ -69,6 +99,9 @@ public class TibCharFilter extends MappingCharFilter {
         builder.add("\u0FA7", "\u0FA6\u0FB7"); // ྦྷ
         builder.add("\u0FAC", "\u0FAB\u0FB7"); // ྫྷ
         builder.add("\u0FB9", lenient ? "\u0F90\u0FB4" : "\u0F90\u0FB5"); // ྐྵ
+        // Before lenient ཌ→ད / ཊ→ཏ: expand གས shorthands using onset inventory
+        if (gsShorthand)
+            addGsShorthandMappings(builder);
         if (lenient) {
             // not entirely sure about the following one:
             builder.add("ཾ", "ྃ");

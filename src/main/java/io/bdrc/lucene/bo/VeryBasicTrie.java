@@ -1,6 +1,8 @@
 package io.bdrc.lucene.bo;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class VeryBasicTrie {
@@ -42,6 +44,23 @@ public class VeryBasicTrie {
         }
 
         return longestMatchPos;
+    }
+
+    /** All keys previously added via {@link #add(String)}. */
+    public List<String> getKeys() {
+        final List<String> keys = new ArrayList<>();
+        collectKeys(root, new StringBuilder(), keys);
+        return keys;
+    }
+
+    private static void collectKeys(final TrieNode node, final StringBuilder sb, final List<String> out) {
+        if (node.canMatch)
+            out.add(sb.toString());
+        for (final Map.Entry<Character, TrieNode> e : node.children.entrySet()) {
+            sb.append(e.getKey());
+            collectKeys(e.getValue(), sb, out);
+            sb.setLength(sb.length() - 1);
+        }
     }
     
 }
